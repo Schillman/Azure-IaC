@@ -83,3 +83,24 @@ resource "azurerm_dns_cname_record" "dkim_selector" {
   ttl                 = 3600
   record              = each.value.record
 }
+
+# The address of the MCP server. A record with its own name wins over the wildcard above.
+resource "azurerm_dns_cname_record" "mcp" {
+  name                = "mcp"
+  zone_name           = azurerm_dns_zone.schillman.name
+  resource_group_name = azurerm_resource_group.dns_zone.name
+  ttl                 = 3600
+  record              = "cloudvend-mcp.yellowforest-159ae918.swedencentral.azurecontainerapps.io"
+}
+
+# Proves to Azure that the domain belongs to whoever binds it to the app.
+resource "azurerm_dns_txt_record" "asuid_mcp" {
+  name                = "asuid.mcp"
+  zone_name           = azurerm_dns_zone.schillman.name
+  resource_group_name = azurerm_resource_group.dns_zone.name
+  ttl                 = 3600
+
+  record {
+    value = "E87CD7393CB2569E660849D8E8131FF062A0E313DB38807692D1FA480D153F68"
+  }
+}
