@@ -37,6 +37,14 @@ resource "azurerm_dns_txt_record" "_dmarc" {
   record {
     value = "v=DMARC1; p=quarantine; pct=100"
   }
+
+  # Proof for another service that the domain is ours. Mail servers only read the line above.
+  record {
+    value = "subdomain-owner-verification"
+  }
+  record {
+    value = "6edd77676f513697e5248eb829667b86"
+  }
 }
 
 resource "azurerm_dns_mx_record" "mx" {
